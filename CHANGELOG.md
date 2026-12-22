@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 This project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [1.0.4] — 2026-12-22
 
 ### Fixed
 - The ribbon tooltip now matches the configured action
