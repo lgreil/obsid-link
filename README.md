@@ -28,7 +28,13 @@ Opening that URL in any browser redirects to:
 obsidian://open?vault=MyVault&file=Projects%2FIdeas
 ```
 
-…which opens the note directly in Obsidian. All conversion happens in the browser; [no data is sent to any server](https://obsid.net/#faq).
+…which opens the note directly in Obsidian.
+
+### Privacy
+
+The plugin builds links locally and sends nothing when you copy one. **Opening a link sends the vault name and note path to obsid.net**, because they are part of the URL and the redirect happens on its server (a Cloudflare Worker). Chat apps that generate link previews may request the URL too. Note contents are never sent.
+
+The [Worker's published source](https://github.com/jdevalk/obsid.net) does not log these values, but avoid sharing links whose vault or note names are confidential.
 
 ---
 
@@ -37,7 +43,7 @@ obsidian://open?vault=MyVault&file=Projects%2FIdeas
 ### From the Obsidian Community Plugins browser (recommended)
 
 1. Open **Settings → Community plugins → Browse**
-2. Search for **obsid.net Link**
+2. Search for **Microsoft-Compatible Link**
 3. Click **Install**, then **Enable**
 
 ### Manual installation
@@ -57,7 +63,7 @@ obsidian://open?vault=MyVault&file=Projects%2FIdeas
 | Open via obsid.net | Command Palette → *Open current note via obsid.net* |
 | Ribbon icon | Click the 🔗 icon in the left sidebar |
 
-The ribbon icon action (copy vs. open) is configurable under **Settings → obsid.net Link**.
+The ribbon icon action (copy vs. open) is configurable under **Settings → Microsoft-Compatible Link**.
 
 ---
 
@@ -65,12 +71,14 @@ The ribbon icon action (copy vs. open) is configurable under **Settings → obsi
 
 ```bash
 # Clone into your vault's plugins folder for live testing
-git clone https://github.com/yourusername/obsidian-obsid-link \
+git clone https://github.com/lgreil/obsid-link \
   /path/to/vault/.obsidian/plugins/obsid-link
 
 cd /path/to/vault/.obsidian/plugins/obsid-link
 npm install
 npm run dev       # watch mode — recompiles on save
+npm run lint
+npm test          # needs Node 22.18 or newer
 ```
 
 Reload Obsidian after each build (or use the **Hot Reload** community plugin).
@@ -78,12 +86,13 @@ Reload Obsidian after each build (or use the **Hot Reload** community plugin).
 ### Releasing a new version
 
 1. Update `minAppVersion` in `manifest.json` if the minimum Obsidian version changed
-2. Run `npm version patch` (or `minor` / `major`) — this bumps `manifest.json`, `package.json`, and `versions.json` automatically
-3. Commit and push, then push the tag:
+2. Move the *Unreleased* entries in `CHANGELOG.md` under the new version number and commit
+3. Run `npm version patch` (or `minor` / `major`) — this bumps `manifest.json`, `package.json`, and `versions.json`, commits, and creates the tag
+4. Push the commit and the tag:
    ```bash
    git push && git push --tags
    ```
-4. GitHub Actions builds the plugin and creates a release with the required assets attached
+5. GitHub Actions builds the plugin and creates a release with the required assets attached
 
 ---
 

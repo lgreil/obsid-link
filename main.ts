@@ -6,6 +6,7 @@ import {
 	Setting,
 	TFile,
 } from "obsidian";
+import { buildObsidUrl } from "./link";
 
 interface ObsidLinkSettings {
 	action: "copy" | "open";
@@ -78,22 +79,32 @@ export default class ObsidLinkPlugin extends Plugin {
 					void this.handleLink(file, this.settings.action);
 				}
 			);
+			this.updateRibbonTooltip();
 		}
 	}
 
-	buildObsidUrl(file: TFile): string {
-		const vault = encodeURIComponent(this.app.vault.getName());
-		// Strip .md extension to match Obsidian's own deep-link convention
-		const filePath = file.path.replace(/\.md$/, "");
-		const encodedFile = encodeURIComponent(filePath);
-		return `https://obsid.net/?vault=${vault}&file=${encodedFile}`;
+	updateRibbonTooltip() {
+		// Only the tooltip changes. Obsidian identifies the icon by the title
+		// passed to addRibbonIcon, so changing that would reset its position.
+		this.ribbonIconEl?.setAttribute(
+			"aria-label",
+			this.settings.action === "copy"
+				? "Copy obsid.net link"
+				: "Open note via obsid.net"
+		);
 	}
 
 	async handleLink(file: TFile, action: "copy" | "open") {
-		const url = this.buildObsidUrl(file);
+		const url = buildObsidUrl(this.app.vault.getName(), file.path);
 
 		if (action === "copy") {
-			await navigator.clipboard.writeText(url);
+			try {
+				await navigator.clipboard.writeText(url);
+			} catch (error) {
+				console.error("Failed to copy obsid.net link", error);
+				new Notice("Could not copy the obsid.net link.");
+				return;
+			}
 			new Notice("obsid.net link copied to clipboard!");
 		} else {
 			window.open(url, "_blank");
@@ -102,7 +113,8 @@ export default class ObsidLinkPlugin extends Plugin {
 	}
 
 	async loadSettings() {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+		const saved = (await this.loadData()) as Partial<ObsidLinkSettings> | null;
+		this.settings = { ...DEFAULT_SETTINGS, ...saved };
 	}
 
 	async saveSettings() {
@@ -133,6 +145,7 @@ class ObsidLinkSettingTab extends PluginSettingTab {
 					.onChange(async (value: string) => {
 						this.plugin.settings.action = value as "copy" | "open";
 						await this.plugin.saveSettings();
+						this.plugin.updateRibbonTooltip();
 					})
 			);
 

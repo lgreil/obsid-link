@@ -6,6 +6,5 @@
 	"description": "Copy or open a shareable obsid.net link for the current note — a clickable HTTPS wrapper around deep links.",
 	"author": "Leon Greil",
 	"authorUrl": "https://github.com/lgreil",
-	"fundingUrl": "",
 	"isDesktopOnly": true
 }
